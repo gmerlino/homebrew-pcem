@@ -32,6 +32,7 @@ class Pcem < Formula
       -DCMAKE_OSX_ARCHITECTURES=arm64
       -DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath,@executable_path/../lib
       -DPCEM_DISPLAY_ENGINE=Qt
+      -DUSE_CDROM=ON
       -DUSE_NETWORKING=ON
       -DUSE_PCAP_NETWORKING=ON
       -DPLUGIN_ENGINE=ON
@@ -51,6 +52,10 @@ class Pcem < Formula
         VALID_ARCHS=#{Hardware::CPU.arch}
       EOS
       ENV["XCODE_XCCONFIG_FILE"] = xcconfig
+      ENV.append "CFLAGS", "-Dfseeko64=fseeko -Dftello64=ftello"
+      inreplace "src/cdrom/cdrom-ioctl-osx.c",
+          "int old_cdrom_drive;",
+          "int cdrom_drive;\nint old_cdrom_drive;"
     end
     mkdir "build" do
       system "cmake", "..", *std_cmake_args, *args
